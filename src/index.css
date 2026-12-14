@@ -110,3 +110,36 @@ h3 { margin: 18px 0 8px; }
   .barra-herramientas { flex-direction: column; }
   .tabla { font-size: 0.8rem; }
 }
+
+/* Modulos integrados: inicio de sesion, menu, tablas y formularios de compras y ventas */
+.pantalla-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--vino), #3d0f0f); padding: 16px; }
+.tarjeta-login { background: #fff; border-radius: 14px; padding: 32px; width: 100%; max-width: 380px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+.tarjeta-login h1 { color: var(--vino); margin: 0 0 6px; font-size: 1.6rem; }
+.tarjeta-login p { color: #666; margin: 0 0 18px; font-size: 0.9rem; }
+.tarjeta-login .boton { width: 100%; margin-top: 6px; }
+.navbar { flex-wrap: wrap; gap: 8px; }
+.navbar nav button { margin-left: 14px; }
+.usuario-sesion { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+.usuario-sesion button { background: var(--dorado); border: none; color: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: bold; }
+.panel + .panel { margin-top: 18px; }
+.panel h2 { margin-bottom: 14px; }
+.tabla-contenedor { overflow-x: auto; }
+.tabla td.acciones { display: flex; gap: 6px; flex-wrap: wrap; }
+.filtros { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px; }
+.filtros .campo { margin-bottom: 0; min-width: 170px; }
+.editor-items { margin: 8px 0; }
+.editor-items select, .editor-items input { width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 6px; }
+.editor-items input { max-width: 120px; text-align: right; }
+.pie-items { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.pie-items strong, .total-detalle { font-size: 1.2rem; color: var(--vino); font-weight: bold; text-align: right; }
+.metrica.fija { cursor: default; }
+.metrica.fija:hover { transform: none; box-shadow: none; border-color: transparent; }
+.metricas.cuatro { grid-template-columns: repeat(4, 1fr); }
+.roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.rol { border: 1px solid #ddd; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.rol legend { font-weight: bold; color: var(--vino); padding: 0 6px; }
+.rol .boton { margin-top: 6px; align-self: flex-start; }
+@media (max-width: 700px) {
+  .metricas.cuatro { grid-template-columns: 1fr 1fr; }
+  .navbar nav button { margin-left: 0; margin-right: 12px; }
+}

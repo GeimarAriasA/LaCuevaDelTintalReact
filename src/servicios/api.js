@@ -58,3 +58,42 @@ export const listarMovimientos = (idProducto) => peticion(`/productos/${idProduc
 
 export const registrarMovimiento = (idProducto, movimiento) =>
   peticion(`/productos/${idProducto}/movimientos`, { method: 'POST', body: JSON.stringify(movimiento) })
+
+/** Convierte un objeto en parametros de URL, omitiendo los valores vacios. */
+const parametros = (filtros = {}) => {
+  const texto = new URLSearchParams(Object.entries(filtros).filter(([, valor]) => valor)).toString()
+  return texto ? `?${texto}` : ''
+}
+
+const enviar = (ruta, metodo, datos) =>
+  peticion(ruta, { method: metodo, body: datos === undefined ? undefined : JSON.stringify(datos) })
+
+// Usuarios, roles y permisos (HU-017 y HU-018)
+export const iniciarSesion = (credenciales) => enviar('/usuarios/login', 'POST', credenciales)
+export const listarUsuarios = () => peticion('/usuarios')
+export const crearUsuario = (usuario) => enviar('/usuarios', 'POST', usuario)
+export const actualizarUsuario = (idUsuario, usuario) => enviar(`/usuarios/${idUsuario}`, 'PUT', usuario)
+export const cambiarEstadoUsuario = (idUsuario, activo) =>
+  peticion(`/usuarios/${idUsuario}/estado?activo=${activo}`, { method: 'PATCH' })
+export const listarRoles = () => peticion('/roles')
+export const listarPermisos = () => peticion('/permisos')
+export const asignarPermisos = (idRol, permisos) => enviar(`/roles/${idRol}/permisos`, 'PUT', { permisos })
+
+// Clientes y proveedores (HU-013 y HU-014). "recurso" es 'clientes' o 'proveedores'.
+export const listarTerceros = (recurso) => peticion(`/${recurso}`)
+export const crearTercero = (recurso, datos) => enviar(`/${recurso}`, 'POST', datos)
+export const actualizarTercero = (recurso, id, datos) => enviar(`/${recurso}/${id}`, 'PUT', datos)
+export const eliminarTercero = (recurso, id) => peticion(`/${recurso}/${id}`, { method: 'DELETE' })
+
+// Compras (HU-008 y HU-009)
+export const registrarCompra = (compra) => enviar('/compras', 'POST', compra)
+export const listarCompras = (filtros) => peticion(`/compras${parametros(filtros)}`)
+
+// Ventas (HU-010 a HU-012)
+export const registrarVenta = (venta) => enviar('/ventas', 'POST', venta)
+export const listarVentas = (filtros) => peticion(`/ventas${parametros(filtros)}`)
+export const consultarVenta = (idVenta) => peticion(`/ventas/${idVenta}`)
+
+// Reportes (HU-015 y HU-016)
+export const reporteVentas = (desde, hasta) => peticion(`/reportes/ventas${parametros({ desde, hasta })}`)
+export const reporteInventario = () => peticion('/reportes/inventario')

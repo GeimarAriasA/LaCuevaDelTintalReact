@@ -1,28 +1,30 @@
 /**
- * Barra superior con el nombre del establecimiento y las vistas del modulo.
- * @param vista vista activa: 'catalogo' o 'inventario'
- * @param onChangeView funcion que cambia la vista
+ * Barra superior: nombre del establecimiento, modulos permitidos y datos del usuario.
+ * @param modulos modulos que puede abrir el usuario [{ id, texto }]
+ * @param vista modulo activo
+ * @param onChangeView funcion que cambia de modulo
+ * @param usuario usuario con sesion iniciada
+ * @param onLogout funcion para cerrar sesion
  */
-function Navbar({ vista, onChangeView }) {
-  const opciones = [
-    { id: 'catalogo', texto: 'Productos' },
-    { id: 'inventario', texto: 'Inventario' },
-  ]
-
+function Navbar({ modulos, vista, onChangeView, usuario, onLogout }) {
   return (
     <header className="navbar">
       <span className="marca">La Cueva del Tintal</span>
-      <nav aria-label="Vistas del modulo">
-        {opciones.map((opcion) => (
+      <nav aria-label="Modulos del sistema">
+        {modulos.map((modulo) => (
           <button
-            key={opcion.id}
-            className={vista === opcion.id ? 'activo' : ''}
-            onClick={() => onChangeView(opcion.id)}
+            key={modulo.id}
+            className={vista === modulo.id ? 'activo' : ''}
+            onClick={() => onChangeView(modulo.id)}
           >
-            {opcion.texto}
+            {modulo.texto}
           </button>
         ))}
       </nav>
+      <div className="usuario-sesion">
+        <span>{usuario.nombre} <small>({usuario.rol})</small></span>
+        <button onClick={onLogout}>Salir</button>
+      </div>
     </header>
   )
 }

@@ -24,3 +24,14 @@ export function formatearFecha(fechaIso) {
     minute: '2-digit',
   })
 }
+
+/** Fecha local de hoy en formato aaaa-mm-dd (para los filtros de fecha). */
+export function fechaHoy(fecha = new Date()) {
+  const dos = (numero) => String(numero).padStart(2, '0')
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`
+}
+
+/** Primer dia del mes actual en formato aaaa-mm-dd. */
+export function inicioDeMes(fecha = new Date()) {
+  return fechaHoy(new Date(fecha.getFullYear(), fecha.getMonth(), 1))
+}

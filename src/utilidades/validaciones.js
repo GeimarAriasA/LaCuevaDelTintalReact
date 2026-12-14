@@ -96,3 +96,105 @@ export function validarMovimiento(movimiento, existencias) {
 
   return errores
 }
+
+const PATRON_PERSONA = /^[\p{L} .'-]*$/u
+const PATRON_TELEFONO = /^[0-9 +()-]*$/
+const PATRON_CORREO = /^[^@ ]+@[^@ ]+[.][^@ ]+$/
+
+/** Valida el correo y el telefono opcionales de clientes y proveedores. */
+function validarContacto(datos, errores) {
+  const telefono = (datos.telefono || '').trim()
+  const correo = (datos.correo || '').trim()
+  if (telefono.length > 20 || !PATRON_TELEFONO.test(telefono)) {
+    errores.telefono = 'El telefono solo admite numeros, espacios, +, ( ) y guion (maximo 20)'
+  }
+  if (correo && !PATRON_CORREO.test(correo)) {
+    errores.correo = 'El correo no tiene un formato valido'
+  }
+}
+
+/**
+ * Valida un cliente (tipo 'clientes') o un proveedor (tipo 'proveedores'), HU-013 y HU-014.
+ * @returns objeto { campo: mensaje } vacio si todo es correcto
+ */
+export function validarTercero(datos, tipo) {
+  const errores = {}
+  const nombre = (datos.nombre || '').trim()
+  const identificacion = (datos.identificacion || '').trim()
+
+  if (!nombre) {
+    errores.nombre = 'El nombre es obligatorio'
+  } else if (nombre.length > 100) {
+    errores.nombre = 'El nombre no puede superar 100 caracteres'
+  } else if (tipo === 'clientes' && !PATRON_PERSONA.test(nombre)) {
+    errores.nombre = 'El nombre solo admite letras y espacios'
+  }
+
+  if (tipo === 'clientes' && !/^[0-9]{5,15}$/.test(identificacion)) {
+    errores.identificacion = 'La identificacion debe tener entre 5 y 15 numeros'
+  } else if (tipo === 'proveedores' && !/^[0-9-]{5,20}$/.test(identificacion)) {
+    errores.identificacion = 'El NIT o cedula debe tener entre 5 y 20 numeros (admite guion)'
+  }
+
+  validarContacto(datos, errores)
+  if ((datos.direccion || '').length > 150) {
+    errores.direccion = 'La direccion no puede superar 150 caracteres'
+  }
+  return errores
+}
+
+/**
+ * Valida los productos de una compra o venta.
+ * @param conPrecio true en compras, donde se digita el precio unitario
+ * @returns mensaje de error o cadena vacia si todo es correcto
+ */
+export function validarItems(items, conPrecio) {
+  if (!items.length) {
+    return 'Agregue al menos un producto'
+  }
+  const ids = items.map((item) => String(item.idProducto))
+  if (ids.some((id) => !id)) {
+    return 'Seleccione el producto en todas las filas'
+  }
+  if (new Set(ids).size !== ids.length) {
+    return 'No repita el mismo producto en varias filas'
+  }
+  if (items.some((item) => !esEnteroEnRango(item.cantidad, 1, CANTIDAD_MAXIMA))) {
+    return `Las cantidades deben ser numeros enteros entre 1 y ${CANTIDAD_MAXIMA}`
+  }
+  if (conPrecio && items.some((item) => !(Number(item.precioUnitario) > 0))) {
+    return 'El precio unitario debe ser mayor que cero'
+  }
+  return ''
+}
+
+/**
+ * Valida el formulario de usuarios (HU-017). La contrasena solo es obligatoria al crear.
+ * @returns objeto { campo: mensaje } vacio si todo es correcto
+ */
+export function validarUsuario(datos, esNuevo) {
+  const errores = {}
+  const nombre = (datos.nombre || '').trim()
+  const correo = (datos.correo || '').trim()
+  const contrasena = datos.contrasena || ''
+
+  if (!nombre) {
+    errores.nombre = 'El nombre es obligatorio'
+  } else if (!PATRON_PERSONA.test(nombre)) {
+    errores.nombre = 'El nombre solo admite letras y espacios'
+  }
+  if (!PATRON_CORREO.test(correo)) {
+    errores.correo = 'Digite un correo valido'
+  }
+  if (esNuevo || contrasena) {
+    if (contrasena.length < 8 || contrasena.length > 64) {
+      errores.contrasena = 'La contrasena debe tener entre 8 y 64 caracteres'
+    } else if (!/[A-Za-z]/.test(contrasena) || !/[0-9]/.test(contrasena)) {
+      errores.contrasena = 'La contrasena debe tener al menos una letra y un numero'
+    }
+  }
+  if (!datos.idRol) {
+    errores.idRol = 'Seleccione un rol'
+  }
+  return errores
+}
