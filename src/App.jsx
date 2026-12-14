@@ -23,6 +23,8 @@ function App() {
   const [vista, setVista] = useState('catalogo')
   const [busqueda, setBusqueda] = useState('')
   const [categoria, setCategoria] = useState('')
+  // Filtro elegido desde las tarjetas de indicadores: 'todos' | 'activos' | 'stockBajo'
+  const [filtroEstado, setFiltroEstado] = useState('todos')
   const [aviso, setAviso] = useState(null)
   // Ventana abierta: { tipo: 'formulario' | 'movimientos' | 'eliminar', producto }
   const [ventana, setVentana] = useState(null)
@@ -33,6 +35,8 @@ function App() {
   // HU-002: filtro en tiempo real por nombre o categoria y por la categoria elegida
   const texto = busqueda.trim().toLowerCase()
   const filtrados = productos.filter((producto) =>
+    (filtroEstado !== 'activos' || producto.activo) &&
+    (filtroEstado !== 'stockBajo' || (producto.activo && producto.stockBajo)) &&
     (!categoria || producto.categoria === categoria) &&
     (!texto || producto.nombre.toLowerCase().includes(texto) || producto.categoria.toLowerCase().includes(texto)))
 
@@ -81,6 +85,17 @@ function App() {
     cerrarVentana()
   }
 
+  // Al seleccionar una tarjeta se muestra el catalogo con ese filtro.
+  // "Productos registrados" ademas limpia la busqueda y la categoria para ver todo.
+  const seleccionarIndicador = (filtro) => {
+    setVista('catalogo')
+    setFiltroEstado(filtro)
+    if (filtro === 'todos') {
+      setBusqueda('')
+      setCategoria('')
+    }
+  }
+
   const acciones = {
     onEdit: (producto) => setVentana({ tipo: 'formulario', producto }),
     onToggle: cambiarEstado,
@@ -93,9 +108,12 @@ function App() {
       <Navbar vista={vista} onChangeView={setVista} />
       <main className="contenedor">
         <section className="metricas">
-          <MetricsCard title="Productos registrados" value={productos.length} />
-          <MetricsCard title="Productos activos" value={productos.filter((p) => p.activo).length} />
-          <MetricsCard title="Con stock bajo" value={productos.filter((p) => p.activo && p.stockBajo).length} trend="alerta" />
+          <MetricsCard title="Productos registrados" value={productos.length}
+            selected={vista === 'catalogo' && filtroEstado === 'todos'} onClick={() => seleccionarIndicador('todos')} />
+          <MetricsCard title="Productos activos" value={productos.filter((p) => p.activo).length}
+            selected={vista === 'catalogo' && filtroEstado === 'activos'} onClick={() => seleccionarIndicador('activos')} />
+          <MetricsCard title="Con stock bajo" value={productos.filter((p) => p.activo && p.stockBajo).length} trend="alerta"
+            selected={vista === 'catalogo' && filtroEstado === 'stockBajo'} onClick={() => seleccionarIndicador('stockBajo')} />
         </section>
 
         {error && <div className="aviso error">{error}</div>}

@@ -26,7 +26,9 @@ h3 { margin: 18px 0 8px; }
 .pie { text-align: center; color: #666; font-size: 0.8rem; padding: 20px; }
 
 .metricas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
-.metrica { background: var(--crema); border-radius: 10px; padding: 16px; text-align: center; }
+.metrica { background: var(--crema); border: 2px solid transparent; border-radius: 10px; padding: 16px; text-align: center; font: inherit; color: inherit; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.metrica:hover, .metrica:focus-visible { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); border-color: var(--dorado); outline: none; }
+.metrica.seleccionada { border-color: var(--vino); box-shadow: 0 2px 6px rgba(123, 30, 30, 0.25); }
 .metrica strong { display: block; font-size: 2rem; color: var(--vino); }
 .metrica.alerta { background: #fde2b8; }
 
